@@ -167,7 +167,8 @@ GLFW's Wayland backend automatically. Use `-DBUILD_GUI=OFF` to skip Raylib or
 
 ### What the Raylib dashboard shows
 
-- **Top:** a six-tier pyramid of coloured trapezoids — Registers (dark red,
+- **Top:** a six-tier pyramid with a triangular Registers apex above five coloured
+  trapezoid bands — Registers (dark red,
   0.5 ns) → L1 (amber, 1 ns) → L2 (olive, 4 ns) → L3 (teal, 15 ns) → Main RAM
   (slate blue, 80 ns) → SSD (indigo, 50 us). Each tier shows its live hit % with
   a mini progress bar. A glowing yellow dot travels down the centre to the tier
@@ -180,8 +181,10 @@ GLFW's Wayland backend automatically. Use `-DBUILD_GUI=OFF` to skip Raylib or
 
 The sliders follow the measured hit rates until you drag one; that detaches it
 into a "what-if" mode and updates the AMAT immediately. **Reset Statistics**
-re-attaches them and zeroes all counters. `Space` steps, `P` toggles play,
-`→` steps once, `F2` saves a screenshot.
+re-attaches them and zeroes all counters. `Space` or `P` toggles play,
+`→` steps once, `F2` saves a screenshot. On fractionally scaled desktops the
+whole canvas is fitted to the real framebuffer, so the visible widgets and their
+clickable areas stay aligned.
 
 | Pyramid tier | Live value comes from |
 |:---|:---|

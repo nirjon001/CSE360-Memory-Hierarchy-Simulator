@@ -771,8 +771,16 @@ SDL/Wayland event → raylib PollInputEvents() (inside WindowShouldClose)
 `Play` calls `step_once()` at `speed` requests per second using `GetFrameTime()`
 as the clock. Each step sets `dot.target` to the first modelled level that hit
 (L1→1, L2→2, L3→3) or to Main RAM (4) when every cache missed. The dot's `t`
-is eased with `1-(1-t)^3` over 0.45 s, and the target trapezoid is lightened
+is eased with `1-(1-t)^3` over 0.45 s, and the target tier is lightened
 while `flash` decays.
+
+After `BeginDrawing()`, `fit_canvas_to_framebuffer()` sets the GL viewport to the
+real framebuffer size (`GetScreenWidth() × GetWindowScaleDPI()`, plus the same
+for height) and installs an orthographic projection over the logical window size.
+On a fractionally scaled desktop this keeps the drawn widgets and the mouse
+hit boxes in the same coordinate system; without it, raylib draws into a
+smaller bottom-left viewport and the compositor's downscale makes right-hand
+controls unclickable.
 
 The six tiers are a *presentation* of the model: hit rates for L1–L3 come from
 `sim_snapshot()`; Registers and SSD are 0% because the trace contains memory

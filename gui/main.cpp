@@ -3,6 +3,7 @@
 // still comes from sim_core (cache.c / hierarchy.c / trace.c via sim_runner).
 
 #include <raylib.h>
+#include <rlgl.h>
 
 #include "sim_runner.h"
 
@@ -92,6 +93,31 @@ struct App {
 };
 
 float clampf(float x, float lo, float hi) { return std::max(lo, std::min(hi, x)); }
+
+// Raylib normally maps the 2D canvas onto a viewport of exactly
+// GetScreenWidth() x GetScreenHeight() pixels. On a fractionally scaled desktop
+// (for example GNOME at 125%) the real OpenGL framebuffer is larger than that,
+// so the dashboard would be drawn into the bottom-left corner of the window and
+// mouse positions would no longer line up with what the user sees, which made
+// the right-hand controls unclickable. Stretch the same logical canvas across
+// the true framebuffer instead; GetWindowScaleDPI() reports the ratio between
+// the surface size and its backing pixels.
+void fit_canvas_to_framebuffer()
+{
+    const int w = GetScreenWidth();
+    const int h = GetScreenHeight();
+    const Vector2 dpi = GetWindowScaleDPI();
+    int fbw = (int)std::lround((double)w * dpi.x);
+    int fbh = (int)std::lround((double)h * dpi.y);
+    if (fbw <= 0) fbw = w;
+    if (fbh <= 0) fbh = h;
+
+    rlViewport(0, 0, fbw, fbh);
+    rlMatrixMode(RL_PROJECTION);
+    rlLoadIdentity();
+    rlOrtho(0, w, h, 0, 0.0f, 1.0f);
+    rlMatrixMode(RL_MODELVIEW);
+}
 
 // ---------------------------------------------------------------------------
 // Model actions - all delegate to sim_runner / sim_core
@@ -229,7 +255,7 @@ void draw_pyramid(const App &a, Rectangle area)
 {
     const int cx = GetScreenWidth() / 2;
     const float tier_h = area.height / T_COUNT;
-    const float w_top = 140.0f;
+    const float w_top = 0.0f;   // true apex: the silhouette is a triangle
     const float w_bot = 760.0f;
 
     for (int i = 0; i < T_COUNT; i++) {
@@ -247,22 +273,38 @@ void draw_pyramid(const App &a, Rectangle area)
         const Color base = tier_color(i);
         const Color fill = flash ? lighten(base, 0.35f * a.dot.flash) : base;
 
-        // Draw the trapezoid as a centre rectangle plus two side triangles.
-        DrawRectangle((int)p[0].x, (int)y0, (int)(p[1].x - p[0].x),
-                      (int)(y1 - y0), fill);
-        DrawTriangle(p[0], p[3], Vector2{ p[0].x, y1 }, fill);
-        DrawTriangle(p[1], Vector2{ p[1].x, y1 }, p[2], fill);
+        // Fill each band as two triangles sharing the exact diagonal p0-p2.
+        // Building it from an integer rectangle plus side triangles left a
+        // 1-pixel vertical seam on the right, which looked like a detached
+        // sliver.  The top band has p0 == p1, so its first triangle is
+        // degenerate and the second one forms the whole apex.
+        DrawTriangle(p[0], p[2], p[1], fill);
+        DrawTriangle(p[0], p[3], p[2], fill);
 
         for (int k = 0; k < 4; k++)
             DrawLineV(p[k], p[(k + 1) % 4], Color{ 20, 20, 24, 255 });
 
-        const float w_mid = (w0 + w1) / 2;
-        const int font = (i == T_REG) ? 12 : 14;
-        const int ty = (int)(y0 + tier_h / 2 - font / 2 - 4);
-
         const double pct = tier_percent(a, i);
         char buf[48];
         std::snprintf(buf, sizeof(buf), "%.1f%%", pct);
+
+        if (i == T_REG) {
+            // The apex is too narrow for three labels on one line.  Put the
+            // name and latency just above the tip and keep only the percentage
+            // inside the narrow triangle.
+            const int font = 12;
+            char top[64];
+            std::snprintf(top, sizeof(top), "%s  -  %s", kTierName[i], kTierLat[i]);
+            DrawText(top, cx - MeasureText(top, font) / 2,
+                     (int)area.y - 20, font, kText);
+            DrawText(buf, cx - MeasureText(buf, 11) / 2,
+                     (int)(y1 - 20), 11, kText);
+            continue;
+        }
+
+        const float w_mid = (w0 + w1) / 2;
+        const int font = 14;
+        const int ty = (int)(y0 + tier_h / 2 - font / 2 - 4);
 
         DrawText(kTierName[i], (int)(cx - w_mid / 2 + 10), ty, font, kText);
         DrawText(buf, cx - MeasureText(buf, font) / 2, ty, font, kText);
@@ -431,6 +473,7 @@ void handle_input(App &a)
     const Vector2 m = GetMousePosition();
 
     if (IsKeyPressed(KEY_SPACE)) a.playing = !a.playing;
+    if (IsKeyPressed(KEY_P)) a.playing = !a.playing;
     if (IsKeyPressed(KEY_RIGHT)) step_once(a);
     if (IsKeyPressed(KEY_F2)) TakeScreenshot("/tmp/sim_gui_raylib.png");
 
@@ -523,20 +566,43 @@ int main()
     build_hierarchy(app);
     apply_preset(app);
 
-    // Optional self-check hook: SIM_GUI_SHOT=1 auto-plays briefly and saves a
-    // screenshot. Normal interactive use is unaffected.
+    // Optional self-check hook. With SIM_GUI_SHOT set, the dashboard can run a
+    // fixed number of requests (SIM_GUI_STEPS) on a chosen preset
+    // (SIM_GUI_PRESET: 0 local, 1 sequential, 2 random), then save a PNG.
+    // Normal interactive use is unaffected.
     const bool self_shot = std::getenv("SIM_GUI_SHOT") != nullptr;
-    if (self_shot) app.playing = true;
+    size_t shot_steps = 0;
+    if (self_shot) {
+        if (const char *preset = std::getenv("SIM_GUI_PRESET")) {
+            const int p = std::atoi(preset);
+            if (p >= 0 && p < 3) {
+                app.preset = p;
+                apply_preset(app);
+            }
+        }
+        if (const char *steps = std::getenv("SIM_GUI_STEPS")) {
+            const long n = std::atol(steps);
+            if (n > 0) shot_steps = (size_t)n;
+        }
+        app.playing = (shot_steps == 0);
+    }
+    const int shot_frame = (shot_steps > 0) ? 20 : 100;
     int frames = 0;
 
     while (!WindowShouldClose()) {
         handle_input(app);
-        if (self_shot && ++frames == 100) {
+        if (self_shot && shot_steps > 0 && app.cursor < shot_steps) {
+            while (app.cursor < shot_steps && app.cursor < app.trace.count)
+                step_once(app);
+            app.playing = false;
+        }
+        if (self_shot && ++frames == shot_frame) {
             TakeScreenshot("/tmp/sim_gui_raylib.png");
             app.playing = false;
         }
 
         BeginDrawing();
+        fit_canvas_to_framebuffer();
         ClearBackground(kBg);
 
         const Rectangle area = pyramid_bounds();

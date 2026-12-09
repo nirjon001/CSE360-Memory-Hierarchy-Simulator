@@ -161,7 +161,7 @@ Findings and decisions:
 
 - [x] Add `gui/main.cpp` Raylib dashboard; move ImGui GUI to `gui/imgui_main.cpp`.
 - [x] Update CMake for FetchContent + both GUI targets + Wayland detection.
-- [x] Verify rendering (all six trapezoid colours, dot, card widgets present).
+- [x] Verify rendering (all six tier colours, pointed apex, no seams, dot, card widgets present).
 - [x] Confirm `sim_cli` and legacy `make` output still byte-identical.
 - [x] Document the new dashboard in README / CODE_WALKTHROUGH.
 

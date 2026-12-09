@@ -970,49 +970,49 @@ the cycle accounting.
   L1 hit=1cyc, L2 hit=10cyc, L3 hit=30cyc, memory=100 cyc
   Trace length: 200000 accesses per workload
 
-  Workload     Configuration                  L1 miss% L2 miss%     AMAT   Measured
-  ------------------------------------------------------------------------
-  sequential   direct-mapped 16K,64,1            12.50     0.00   13.500     13.500
-  sequential   2-way 16K,64,2                    12.50     0.00   13.500     13.500
-  sequential   4-way 16K,64,4                    12.50     0.00   13.500     13.500
-  sequential   fully associative 16K,64,full     12.50     0.00   13.500     13.500
-  sequential   2-level 16K,64,1 + 256K,64,8      12.50    50.26   14.750     14.750
+  Workload     Configuration                           L1 miss% L2 miss%     AMAT   Measured
+  ------------------------------------------------------------------------------------------
+  sequential   direct-mapped 16K,64,1                     12.50     0.00   13.500     13.500
+  sequential   2-way 16K,64,2                             12.50     0.00   13.500     13.500
+  sequential   4-way 16K,64,4                             12.50     0.00   13.500     13.500
+  sequential   fully associative 16K,64,full              12.50     0.00   13.500     13.500
+  sequential   2-level 16K,64,1 + 256K,64,8               12.50    50.26   14.750     14.750
   sequential   3-level 32K,64,8 + 256K,64,8 + 2M,64,16    12.50    50.52   18.500     18.500
-  ------------------------------------------------------------------------
-  matrix-row   direct-mapped 16K,64,1            12.50     0.00   13.500     13.500
-  matrix-row   2-way 16K,64,2                    12.50     0.00   13.500     13.500
-  matrix-row   4-way 16K,64,4                    12.50     0.00   13.500     13.500
-  matrix-row   fully associative 16K,64,full     12.50     0.00   13.500     13.500
-  matrix-row   2-level 16K,64,1 + 256K,64,8      12.50   100.00   14.750     14.750
+  ------------------------------------------------------------------------------------------
+  matrix-row   direct-mapped 16K,64,1                     12.50     0.00   13.500     13.500
+  matrix-row   2-way 16K,64,2                             12.50     0.00   13.500     13.500
+  matrix-row   4-way 16K,64,4                             12.50     0.00   13.500     13.500
+  matrix-row   fully associative 16K,64,full              12.50     0.00   13.500     13.500
+  matrix-row   2-level 16K,64,1 + 256K,64,8               12.50   100.00   14.750     14.750
   matrix-row   3-level 32K,64,8 + 256K,64,8 + 2M,64,16    12.50   100.00   18.500     18.500
-  ------------------------------------------------------------------------
-  matrix-col   direct-mapped 16K,64,1           100.00     0.00  101.000    101.000
-  matrix-col   2-way 16K,64,2                   100.00     0.00  101.000    101.000
-  matrix-col   4-way 16K,64,4                   100.00     0.00  101.000    101.000
-  matrix-col   fully associative 16K,64,full    100.00     0.00  101.000    101.000
-  matrix-col   2-level 16K,64,1 + 256K,64,8     100.00   100.00  111.000    111.000
+  ------------------------------------------------------------------------------------------
+  matrix-col   direct-mapped 16K,64,1                    100.00     0.00  101.000    101.000
+  matrix-col   2-way 16K,64,2                            100.00     0.00  101.000    101.000
+  matrix-col   4-way 16K,64,4                            100.00     0.00  101.000    101.000
+  matrix-col   fully associative 16K,64,full             100.00     0.00  101.000    101.000
+  matrix-col   2-level 16K,64,1 + 256K,64,8              100.00   100.00  111.000    111.000
   matrix-col   3-level 32K,64,8 + 256K,64,8 + 2M,64,16   100.00   100.00   53.544     53.544
-  ------------------------------------------------------------------------
-  random       direct-mapped 16K,64,1            98.42     0.00   99.418     99.418
-  random       2-way 16K,64,2                    98.44     0.00   99.436     99.436
-  random       4-way 16K,64,4                    98.44     0.00   99.442     99.442
-  random       fully associative 16K,64,full     98.42     0.00   99.422     99.422
-  random       2-level 16K,64,1 + 256K,64,8      98.42    63.73   86.255     86.255
+  ------------------------------------------------------------------------------------------
+  random       direct-mapped 16K,64,1                     98.42     0.00   99.418     99.418
+  random       2-way 16K,64,2                             98.44     0.00   99.436     99.436
+  random       4-way 16K,64,4                             98.44     0.00   99.442     99.442
+  random       fully associative 16K,64,full              98.42     0.00   99.422     99.422
+  random       2-level 16K,64,1 + 256K,64,8               98.42    63.73   86.255     86.255
   random       3-level 32K,64,8 + 256K,64,8 + 2M,64,16    96.85    64.63   41.502     41.502
-  ------------------------------------------------------------------------
-  working-set  direct-mapped 16K,64,1           100.00     0.00  101.000    101.000
-  working-set  2-way 16K,64,2                   100.00     0.00  101.000    101.000
-  working-set  4-way 16K,64,4                   100.00     0.00  101.000    101.000
-  working-set  fully associative 16K,64,full      0.02     0.00    1.016      1.016
-  working-set  2-level 16K,64,1 + 256K,64,8     100.00     0.02   11.016     11.016
+  ------------------------------------------------------------------------------------------
+  working-set  direct-mapped 16K,64,1                    100.00     0.00  101.000    101.000
+  working-set  2-way 16K,64,2                            100.00     0.00  101.000    101.000
+  working-set  4-way 16K,64,4                            100.00     0.00  101.000    101.000
+  working-set  fully associative 16K,64,full               0.02     0.00    1.016      1.016
+  working-set  2-level 16K,64,1 + 256K,64,8              100.00     0.02   11.016     11.016
   working-set  3-level 32K,64,8 + 256K,64,8 + 2M,64,16   100.00     0.02   11.021     11.021
-  ------------------------------------------------------------------------
+  ------------------------------------------------------------------------------------------
 
   LRU vs FIFO vs Random on a 4-way set with 4 hot + 2 cold lines:
 
-  working-set  LRU                               95.00     0.00   96.000     96.000
-  working-set  FIFO                              95.00     0.00   96.000     96.000
-  working-set  Random                            86.95     0.00   87.946     87.946
+  working-set  LRU                                        95.00     0.00   96.000     96.000
+  working-set  FIFO                                       95.00     0.00   96.000     96.000
+  working-set  Random                                     86.95     0.00   87.946     87.946
 
   Reading the table: AMAT = hit time + miss rate x miss penalty.
   Smaller AMAT is better. Compare rows vertically for each workload.

@@ -182,12 +182,20 @@ typedef struct {
     const char *l3;
 } Config;
 
+static void print_rule(void)
+{
+    putchar(' ');
+    putchar(' ');
+    for (int i = 0; i < 90; ++i) putchar('-');
+    putchar('\n');
+}
+
 static void print_row(const char *workload, const char *label, const Hierarchy *h)
 {
     double l1mr = h->nlevels > 0 ? cache_miss_rate(&h->levels[0]) * 100.0 : 0.0;
     double l2mr = h->nlevels > 1 ? cache_miss_rate(&h->levels[1]) * 100.0 : 0.0;
 
-    printf("  %-12s %-30s %8.2f %8.2f %8.3f %10.3f\n",
+    printf("  %-12s %-39s %8.2f %8.2f %8.3f %10.3f\n",
            workload, label, l1mr, l2mr,
            hierarchy_theoretical_amat(h), hierarchy_amat(h));
 }
@@ -231,9 +239,9 @@ static void run_demo(void)
     printf("==========================================================================\n");
     printf("  L1 hit=1cyc, L2 hit=10cyc, L3 hit=30cyc, memory=%u cyc\n", mem);
     printf("  Trace length: %d accesses per workload\n\n", DEFAULT_COUNT);
-    printf("  %-12s %-30s %8s %8s %8s %10s\n",
+    printf("  %-12s %-39s %8s %8s %8s %10s\n",
            "Workload", "Configuration", "L1 miss%", "L2 miss%", "AMAT", "Measured");
-    printf("  ------------------------------------------------------------------------\n");
+    print_rule();
 
     Trace trace;
     trace_init(&trace);
@@ -242,7 +250,7 @@ static void run_demo(void)
                        DEFAULT_BASE, workloads[j].param);
         for (size_t i = 0; i < n; i++)
             run_config(&trace, &configs[i], mem, gen_name(workloads[j].kind));
-        printf("  ------------------------------------------------------------------------\n");
+        print_rule();
         trace.count = 0;   /* reuse the allocation for the next workload */
     }
     trace_free(&trace);
